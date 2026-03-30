@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useState, useMemo, useRef, useCallback } from "react";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { format } from "date-fns";
@@ -9,7 +9,7 @@ import { useQuestions } from "@/hooks/use-questions";
 import { useAddAudit } from "@/hooks/use-audits";
 import { useLocation } from "wouter";
 import { CATEGORY_LABELS } from "@/lib/utils";
-import { ClipboardCheck, Save, ChevronRight, AlertCircle } from "lucide-react";
+import { ClipboardCheck, Save, AlertCircle, Camera, X, ImagePlus, Loader2 } from "lucide-react";
 
 const auditFormSchema = z.object({
   departmentId: z.coerce.number().min(1, "Bölüm seçimi zorunludur"),
@@ -20,16 +20,117 @@ const auditFormSchema = z.object({
     questionId: z.coerce.number(),
     nonConformityCount: z.coerce.number().min(0, "Negatif olamaz"),
     notes: z.string().optional(),
+    photos: z.array(z.string()).default([]),
   }))
 });
 
 type AuditFormValues = z.infer<typeof auditFormSchema>;
 
+interface PhotoUploaderProps {
+  questionId: number;
+  photos: string[];
+  onPhotosChange: (photos: string[]) => void;
+}
+
+function PhotoUploader({ questionId, photos, onPhotosChange }: PhotoUploaderProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [previewUrls, setPreviewUrls] = useState<string[]>(photos);
+
+  const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    setUploading(true);
+    const uploaded: string[] = [];
+
+    for (const file of files) {
+      try {
+        const formData = new FormData();
+        formData.append("photo", file);
+        const resp = await fetch("/api/uploads", {
+          method: "POST",
+          body: formData,
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          uploaded.push(data.url);
+        }
+      } catch {
+        // skip failed uploads silently
+      }
+    }
+
+    const newPhotos = [...photos, ...uploaded];
+    setPreviewUrls(newPhotos);
+    onPhotosChange(newPhotos);
+    setUploading(false);
+    if (inputRef.current) inputRef.current.value = "";
+  }, [photos, onPhotosChange]);
+
+  const removePhoto = useCallback(async (url: string) => {
+    const filename = url.split("/").pop();
+    try {
+      await fetch(`/api/uploads/${filename}`, { method: "DELETE" });
+    } catch {
+      // ignore
+    }
+    const newPhotos = photos.filter(p => p !== url);
+    setPreviewUrls(newPhotos);
+    onPhotosChange(newPhotos);
+  }, [photos, onPhotosChange]);
+
+  return (
+    <div className="mt-3">
+      <div className="flex items-center gap-2 flex-wrap">
+        {previewUrls.map((url, i) => (
+          <div key={i} className="relative group w-20 h-20 rounded-lg overflow-hidden border-2 border-slate-200 shadow-sm">
+            <img src={url} alt={`Fotoğraf ${i + 1}`} className="w-full h-full object-cover" />
+            <button
+              type="button"
+              onClick={() => removePhoto(url)}
+              className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+            >
+              <X className="w-5 h-5 text-white" />
+            </button>
+          </div>
+        ))}
+
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+          className="w-20 h-20 rounded-lg border-2 border-dashed border-slate-300 hover:border-sky-400 hover:bg-sky-50 flex flex-col items-center justify-center gap-1 transition-colors disabled:opacity-50 shrink-0"
+        >
+          {uploading ? (
+            <Loader2 className="w-5 h-5 text-sky-500 animate-spin" />
+          ) : (
+            <>
+              <ImagePlus className="w-5 h-5 text-slate-400" />
+              <span className="text-[10px] text-slate-400 font-medium">Ekle</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        capture="environment"
+        onChange={handleFileChange}
+        className="hidden"
+      />
+    </div>
+  );
+}
+
 export default function NewAudit() {
   const [, setLocation] = useLocation();
   const { data: departments } = useDepartments();
   const [selectedDeptId, setSelectedDeptId] = useState<number | null>(null);
-  
+
   const { data: questions, isLoading: isLoadingQuestions } = useQuestions(selectedDeptId || undefined);
   const addAudit = useAddAudit();
 
@@ -56,10 +157,9 @@ export default function NewAudit() {
     const id = Number(e.target.value);
     setSelectedDeptId(id);
     form.setValue("departmentId", id);
-    form.setValue("answers", []); // Reset answers when dept changes
+    form.setValue("answers", []);
   };
 
-  // Group questions by category
   const groupedQuestions = useMemo(() => {
     if (!questions) return {};
     return questions.reduce((acc, q) => {
@@ -69,13 +169,13 @@ export default function NewAudit() {
     }, {} as Record<string, typeof questions>);
   }, [questions]);
 
-  // Pre-fill answers array when questions load
   useMemo(() => {
     if (questions && form.getValues("answers").length === 0) {
       const initialAnswers = questions.map(q => ({
         questionId: q.id,
         nonConformityCount: 0,
-        notes: ""
+        notes: "",
+        photos: [] as string[],
       }));
       form.setValue("answers", initialAnswers);
     }
@@ -85,7 +185,7 @@ export default function NewAudit() {
     <Layout>
       <div className="mb-8">
         <h1 className="text-3xl font-display font-bold text-slate-900 flex items-center gap-3">
-          <ClipboardCheck className="w-8 h-8 text-sky-600" /> 
+          <ClipboardCheck className="w-8 h-8 text-sky-600" />
           Yeni Denetim
         </h1>
         <p className="text-slate-500 mt-1">Formu doldurarak yeni bir 5S denetim kaydı oluşturun.</p>
@@ -98,11 +198,11 @@ export default function NewAudit() {
             <span className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm">1</span>
             Genel Bilgiler
           </h2>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-2">Bölüm</label>
-              <select 
+              <select
                 className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 transition-all"
                 value={form.watch("departmentId")}
                 onChange={handleDeptChange}
@@ -117,8 +217,8 @@ export default function NewAudit() {
 
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-2">Denetçi Adı</label>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 {...form.register("auditorName")}
                 placeholder="Örn: Ahmet Yılmaz"
                 className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 transition-all"
@@ -128,12 +228,11 @@ export default function NewAudit() {
 
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-2">Tarih</label>
-              <input 
-                type="date" 
+              <input
+                type="date"
                 {...form.register("auditDate")}
                 className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 transition-all"
               />
-              {form.formState.errors.auditDate && <p className="text-red-500 text-sm mt-1">{form.formState.errors.auditDate.message}</p>}
             </div>
           </div>
         </div>
@@ -148,47 +247,71 @@ export default function NewAudit() {
 
             {Object.entries(groupedQuestions).map(([category, catQuestions]) => (
               <div key={category} className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                <div className="bg-slate-50 px-6 py-4 border-b border-slate-200">
+                <div className="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center gap-2">
                   <h3 className="font-display font-bold text-lg text-slate-800">
                     {CATEGORY_LABELS[category] || category}
                   </h3>
                 </div>
                 <div className="divide-y divide-slate-100">
-                  {catQuestions.map((q, idx) => {
-                    const answerIndex = form.getValues("answers").findIndex(a => a.questionId === q.id);
+                  {catQuestions.map((q) => {
+                    const answers = form.watch("answers");
+                    const answerIndex = answers.findIndex(a => a.questionId === q.id);
                     if (answerIndex === -1) return null;
 
+                    const currentPhotos = form.watch(`answers.${answerIndex}.photos`) ?? [];
+
                     return (
-                      <div key={q.id} className="p-6 md:flex gap-6 items-start hover:bg-slate-50/50 transition-colors">
-                        <div className="flex-1 mb-4 md:mb-0">
-                          <p className="text-slate-800 font-medium mb-2">{q.text}</p>
-                          <div className="flex items-center gap-2 text-sm text-slate-500">
-                            <span className="px-2 py-1 bg-slate-100 rounded text-slate-600 font-medium">Max Puan: {q.maxScore}</span>
-                            <span>(Her uygunsuzluk -2 puan)</span>
+                      <div key={q.id} className="p-6 hover:bg-slate-50/50 transition-colors">
+                        {/* Question Text */}
+                        <p className="text-slate-800 font-medium mb-4 leading-relaxed">{q.text}</p>
+
+                        <div className="md:flex gap-6 items-start">
+                          {/* Left: Input fields */}
+                          <div className="w-full md:w-72 space-y-3 shrink-0 mb-4 md:mb-0">
+                            <div>
+                              <label className="block text-xs font-semibold text-slate-500 mb-1 uppercase tracking-wider">
+                                Uygunsuzluk Sayısı
+                              </label>
+                              <div className="flex items-center gap-2">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  {...form.register(`answers.${answerIndex}.nonConformityCount`)}
+                                  className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 focus:border-red-400 focus:ring-4 focus:ring-red-400/10 transition-all font-mono text-lg"
+                                />
+                                <span className="text-xs text-slate-400 shrink-0">Max: {q.maxScore} puan</span>
+                              </div>
+                              {form.formState.errors.answers?.[answerIndex]?.nonConformityCount && (
+                                <p className="text-red-500 text-xs mt-1">{form.formState.errors.answers[answerIndex]?.nonConformityCount?.message}</p>
+                              )}
+                            </div>
+                            <div>
+                              <label className="block text-xs font-semibold text-slate-500 mb-1 uppercase tracking-wider">Açıklama / Not</label>
+                              <input
+                                type="text"
+                                placeholder="Opsiyonel..."
+                                {...form.register(`answers.${answerIndex}.notes`)}
+                                className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 transition-all text-sm"
+                              />
+                            </div>
                           </div>
-                        </div>
-                        
-                        <div className="w-full md:w-64 space-y-4 shrink-0">
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-500 mb-1 uppercase tracking-wider">Uygunsuzluk Sayısı</label>
-                            <input 
-                              type="number"
-                              min="0"
-                              {...form.register(`answers.${answerIndex}.nonConformityCount`)}
-                              className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 focus:border-red-400 focus:ring-4 focus:ring-red-400/10 transition-all font-mono text-lg"
+
+                          {/* Right: Photo upload */}
+                          <div className="flex-1">
+                            <label className="block text-xs font-semibold text-slate-500 mb-1 uppercase tracking-wider flex items-center gap-1">
+                              <Camera className="w-3.5 h-3.5" />
+                              Uygunsuzluk Fotoğrafları
+                            </label>
+                            <PhotoUploader
+                              questionId={q.id}
+                              photos={currentPhotos}
+                              onPhotosChange={(urls) => {
+                                form.setValue(`answers.${answerIndex}.photos`, urls);
+                              }}
                             />
-                            {form.formState.errors.answers?.[answerIndex]?.nonConformityCount && (
-                              <p className="text-red-500 text-xs mt-1">{form.formState.errors.answers[answerIndex]?.nonConformityCount?.message}</p>
+                            {currentPhotos.length === 0 && (
+                              <p className="text-xs text-slate-400 mt-2">Uygunsuzluk varsa fotoğraf ekleyebilirsiniz</p>
                             )}
-                          </div>
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-500 mb-1 uppercase tracking-wider">Açıklama / Not</label>
-                            <input 
-                              type="text"
-                              placeholder="Opsiyonel..."
-                              {...form.register(`answers.${answerIndex}.notes`)}
-                              className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 transition-all text-sm"
-                            />
                           </div>
                         </div>
                       </div>
@@ -198,9 +321,10 @@ export default function NewAudit() {
               </div>
             ))}
 
+            {/* General Notes */}
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
               <label className="block text-sm font-semibold text-slate-700 mb-2">Genel Denetim Notları</label>
-              <textarea 
+              <textarea
                 {...form.register("notes")}
                 rows={3}
                 placeholder="Denetimle ilgili genel gözlem ve notlarınız..."
@@ -209,13 +333,13 @@ export default function NewAudit() {
             </div>
 
             <div className="flex justify-end pt-4">
-              <button 
+              <button
                 type="submit"
                 disabled={addAudit.isPending}
                 className="flex items-center gap-2 px-8 py-4 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold shadow-lg shadow-sky-600/20 hover:shadow-xl hover:-translate-y-0.5 transition-all active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {addAudit.isPending ? (
-                  <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <Loader2 className="w-5 h-5 animate-spin" />
                 ) : (
                   <>
                     <Save className="w-5 h-5" />

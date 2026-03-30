@@ -9,6 +9,7 @@ const createAuditAnswerSchema = z.object({
   questionId: z.number().int(),
   nonConformityCount: z.number().int().min(0),
   notes: z.string().optional().nullable(),
+  photos: z.array(z.string()).optional().default([]),
 });
 
 const createAuditSchema = z.object({
@@ -188,6 +189,7 @@ router.post("/", async (req, res) => {
         notes: answer.notes ?? null,
         questionText,
         questionCategory,
+        photos: JSON.stringify(answer.photos ?? []),
       };
     });
 

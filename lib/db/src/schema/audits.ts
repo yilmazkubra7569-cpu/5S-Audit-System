@@ -25,6 +25,7 @@ export const auditAnswersTable = pgTable("audit_answers", {
   score: integer("score").notNull().default(0),
   maxScore: integer("max_score").notNull().default(10),
   notes: text("notes"),
+  photos: text("photos").default("[]"), // JSON array of photo URLs
 });
 
 export const insertAuditSchema = createInsertSchema(auditsTable).omit({ id: true, createdAt: true });
