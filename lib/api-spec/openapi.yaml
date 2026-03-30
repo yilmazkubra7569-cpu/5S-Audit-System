@@ -1,15 +1,20 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: 5S Denetim Sistemi API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: audits
+    description: 5S Audit operations
+  - name: departments
+    description: Department management
+  - name: questions
+    description: Question management
 paths:
   /healthz:
     get:
@@ -24,6 +29,250 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /departments:
+    get:
+      operationId: getDepartments
+      tags: [departments]
+      summary: Get all departments
+      responses:
+        "200":
+          description: List of departments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Department"
+    post:
+      operationId: createDepartment
+      tags: [departments]
+      summary: Create a department
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDepartmentRequest"
+      responses:
+        "201":
+          description: Created department
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+
+  /departments/{id}:
+    put:
+      operationId: updateDepartment
+      tags: [departments]
+      summary: Update a department
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDepartmentRequest"
+      responses:
+        "200":
+          description: Updated department
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+    delete:
+      operationId: deleteDepartment
+      tags: [departments]
+      summary: Delete a department
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /questions:
+    get:
+      operationId: getQuestions
+      tags: [questions]
+      summary: Get all questions
+      parameters:
+        - name: departmentId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Question"
+    post:
+      operationId: createQuestion
+      tags: [questions]
+      summary: Create a question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuestionRequest"
+      responses:
+        "201":
+          description: Created question
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /questions/{id}:
+    put:
+      operationId: updateQuestion
+      tags: [questions]
+      summary: Update a question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuestionRequest"
+      responses:
+        "200":
+          description: Updated question
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+    delete:
+      operationId: deleteQuestion
+      tags: [questions]
+      summary: Delete a question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /audits:
+    get:
+      operationId: getAudits
+      tags: [audits]
+      summary: Get all audits
+      parameters:
+        - name: departmentId
+          in: query
+          schema:
+            type: integer
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: List of audits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditSummary"
+    post:
+      operationId: createAudit
+      tags: [audits]
+      summary: Create a new audit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAuditRequest"
+      responses:
+        "201":
+          description: Created audit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Audit"
+
+  /audits/{id}:
+    get:
+      operationId: getAudit
+      tags: [audits]
+      summary: Get a specific audit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Audit details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Audit"
+    delete:
+      operationId: deleteAudit
+      tags: [audits]
+      summary: Delete an audit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /audits/stats/summary:
+    get:
+      operationId: getAuditStats
+      tags: [audits]
+      summary: Get audit statistics summary
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: Audit statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +283,272 @@ components:
       required:
         - status
 
+    Department:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        color:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - color
+        - createdAt
+
+    CreateDepartmentRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        color:
+          type: string
+      required:
+        - name
+        - color
+
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+        departmentId:
+          type: integer
+          nullable: true
+        category:
+          type: string
+          enum: [seiri, seiton, seiso, seiketsu, shitsuke]
+        text:
+          type: string
+        maxScore:
+          type: integer
+        orderIndex:
+          type: integer
+        isGlobal:
+          type: boolean
+      required:
+        - id
+        - category
+        - text
+        - maxScore
+        - orderIndex
+        - isGlobal
+
+    CreateQuestionRequest:
+      type: object
+      properties:
+        departmentId:
+          type: integer
+          nullable: true
+        category:
+          type: string
+          enum: [seiri, seiton, seiso, seiketsu, shitsuke]
+        text:
+          type: string
+        maxScore:
+          type: integer
+        orderIndex:
+          type: integer
+        isGlobal:
+          type: boolean
+      required:
+        - category
+        - text
+        - maxScore
+        - orderIndex
+        - isGlobal
+
+    AuditAnswer:
+      type: object
+      properties:
+        questionId:
+          type: integer
+        nonConformityCount:
+          type: integer
+        score:
+          type: integer
+        maxScore:
+          type: integer
+        notes:
+          type: string
+          nullable: true
+      required:
+        - questionId
+        - nonConformityCount
+        - score
+        - maxScore
+
+    CreateAuditRequest:
+      type: object
+      properties:
+        departmentId:
+          type: integer
+        auditorName:
+          type: string
+        auditDate:
+          type: string
+          format: date
+        answers:
+          type: array
+          items:
+            type: object
+            properties:
+              questionId:
+                type: integer
+              nonConformityCount:
+                type: integer
+              notes:
+                type: string
+                nullable: true
+            required:
+              - questionId
+              - nonConformityCount
+        notes:
+          type: string
+          nullable: true
+      required:
+        - departmentId
+        - auditorName
+        - auditDate
+        - answers
+
+    Audit:
+      type: object
+      properties:
+        id:
+          type: integer
+        departmentId:
+          type: integer
+        departmentName:
+          type: string
+        auditorName:
+          type: string
+        auditDate:
+          type: string
+          format: date
+        totalScore:
+          type: integer
+        maxTotalScore:
+          type: integer
+        scorePercentage:
+          type: number
+        notes:
+          type: string
+          nullable: true
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditAnswer"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - departmentId
+        - departmentName
+        - auditorName
+        - auditDate
+        - totalScore
+        - maxTotalScore
+        - scorePercentage
+        - answers
+        - createdAt
+
+    AuditSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        departmentId:
+          type: integer
+        departmentName:
+          type: string
+        departmentColor:
+          type: string
+        auditorName:
+          type: string
+        auditDate:
+          type: string
+          format: date
+        totalScore:
+          type: integer
+        maxTotalScore:
+          type: integer
+        scorePercentage:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - departmentId
+        - departmentName
+        - departmentColor
+        - auditorName
+        - auditDate
+        - totalScore
+        - maxTotalScore
+        - scorePercentage
+        - createdAt
+
+    AuditStats:
+      type: object
+      properties:
+        totalAudits:
+          type: integer
+        avgScore:
+          type: number
+        departmentStats:
+          type: array
+          items:
+            type: object
+            properties:
+              departmentId:
+                type: integer
+              departmentName:
+                type: string
+              departmentColor:
+                type: string
+              avgScore:
+                type: number
+              auditCount:
+                type: integer
+              lastAuditDate:
+                type: string
+                format: date
+                nullable: true
+            required:
+              - departmentId
+              - departmentName
+              - departmentColor
+              - avgScore
+              - auditCount
+        trend:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date
+              avgScore:
+                type: number
+            required:
+              - date
+              - avgScore
+      required:
+        - totalAudits
+        - avgScore
+        - departmentStats
+        - trend

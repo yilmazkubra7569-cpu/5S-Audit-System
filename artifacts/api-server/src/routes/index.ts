@@ -1,8 +1,14 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
+import departmentsRouter from "./departments";
+import questionsRouter from "./questions";
+import auditsRouter from "./audits";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use("/departments", departmentsRouter);
+router.use("/questions", questionsRouter);
+router.use("/audits", auditsRouter);
 
 export default router;

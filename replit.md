@@ -1,3 +1,30 @@
+# 5S Denetim Sistemi
+
+## Uygulama Hakkında
+
+Fabrika 5S denetimlerini dijitalleştiren tam kapsamlı bir web uygulaması.
+
+### Özellikler
+- Dashboard: Tüm bölümlerin denetim skorları, trend grafikleri
+- Yeni Denetim: Bölüm seç, soruları yanıtla (uygunsuzluk sayısı gir), otomatik puanlama
+- Denetim Geçmişi: Tarih/bölüm filtreleri ile geçmiş denetimleri görüntüle
+- Ayarlar: Bölüm ve soru yönetimi
+
+### Puanlama
+Her soru için: `maxScore - (nonConformityCount * 2)`, minimum 0
+
+### Bölümler (Seed ile Yüklenmiş)
+- Montajlı İmalat (#3B82F6)
+- Kaynaklı İmalat (#F59E0B)
+- Lojistik (#10B981)
+- Bakım (#8B5CF6)
+- Kalite (#EF4444)
+
+### 5S Kategorileri
+Seiri (Sınıfla), Seiton (Sırala), Seiso (Sil Süpür), Seiketsu (Standartlaştır), Shitsuke (Sürdür)
+
+---
+
 # Workspace
 
 ## Overview

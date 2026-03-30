@@ -1,0 +1,17 @@
+packages:
+  "recharts": "Data visualization for audit trends and statistics"
+  "date-fns": "Formatting dates cleanly"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes without style conflicts"
+  "react-hook-form": "Form state management"
+  "@hookform/resolvers": "Zod validation resolver for forms"
+  "zod": "Schema validation for forms"
+
+images:
+  - path: "artifacts/5s-audit/public/images/industrial-bg.png"
+    description: "Abstract subtle geometric mesh pattern in clean light slate and gray tones, industrial blueprint aesthetic, very light and professional"
+    aspect_ratio: "16:9"
+
+notes:
+  - Using generated API hooks from @workspace/api-client-react
+  - Caching invalidation implemented in local hook wrappers
