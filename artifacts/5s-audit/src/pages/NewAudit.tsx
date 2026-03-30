@@ -266,26 +266,25 @@ export default function NewAudit() {
                         <p className="text-slate-800 font-medium mb-4 leading-relaxed">{q.text}</p>
 
                         <div className="md:flex gap-6 items-start">
-                          {/* Left: Input fields */}
-                          <div className="w-full md:w-72 space-y-3 shrink-0 mb-4 md:mb-0">
-                            <div>
-                              <label className="block text-xs font-semibold text-slate-500 mb-1 uppercase tracking-wider">
-                                Uygunsuzluk Sayısı
-                              </label>
-                              <div className="flex items-center gap-2">
-                                <input
-                                  type="number"
-                                  min="0"
-                                  max="10"
-                                  {...form.register(`answers.${answerIndex}.nonConformityCount`)}
-                                  className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 focus:border-red-400 focus:ring-4 focus:ring-red-400/10 transition-all font-mono text-lg"
-                                />
-                                <span className="text-xs text-slate-400 shrink-0">Max: {q.maxScore} puan</span>
+                          {/* Left: Score display + note */}
+                          <div className="w-full md:w-64 space-y-3 shrink-0 mb-4 md:mb-0">
+                            {/* Auto-computed non-conformity count */}
+                            <div className="flex items-center gap-3 bg-slate-50 rounded-xl px-4 py-3 border border-slate-200">
+                              <div className="text-center">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Uygunsuzluk</p>
+                                <p className={`text-3xl font-black font-mono leading-none mt-1 ${currentPhotos.length > 0 ? "text-red-500" : "text-slate-300"}`}>
+                                  {currentPhotos.length}
+                                </p>
+                                <p className="text-[10px] text-slate-400 mt-1">fotoğraf sayısından</p>
                               </div>
-                              <p className="text-xs text-slate-400 mt-1">Her bulgu -1 puan · 10 bulgu = 0 puan</p>
-                              {form.formState.errors.answers?.[answerIndex]?.nonConformityCount && (
-                                <p className="text-red-500 text-xs mt-1">{form.formState.errors.answers[answerIndex]?.nonConformityCount?.message}</p>
-                              )}
+                              <div className="w-px self-stretch bg-slate-200" />
+                              <div className="text-center">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Puan</p>
+                                <p className={`text-3xl font-black font-mono leading-none mt-1 ${currentPhotos.length === 0 ? "text-emerald-500" : currentPhotos.length >= 10 ? "text-red-500" : "text-orange-500"}`}>
+                                  {Math.max(0, q.maxScore - currentPhotos.length)}
+                                </p>
+                                <p className="text-[10px] text-slate-400 mt-1">/ {q.maxScore}</p>
+                              </div>
                             </div>
                             <div>
                               <label className="block text-xs font-semibold text-slate-500 mb-1 uppercase tracking-wider">Açıklama / Not</label>
@@ -300,19 +299,21 @@ export default function NewAudit() {
 
                           {/* Right: Photo upload */}
                           <div className="flex-1">
-                            <label className="block text-xs font-semibold text-slate-500 mb-1 uppercase tracking-wider flex items-center gap-1">
+                            <label className="block text-xs font-semibold text-slate-500 mb-2 uppercase tracking-wider flex items-center gap-1">
                               <Camera className="w-3.5 h-3.5" />
                               Uygunsuzluk Fotoğrafları
+                              <span className="normal-case font-normal text-slate-400 ml-1">— Her fotoğraf 1 uygunsuzluk sayılır</span>
                             </label>
                             <PhotoUploader
                               questionId={q.id}
                               photos={currentPhotos}
                               onPhotosChange={(urls) => {
                                 form.setValue(`answers.${answerIndex}.photos`, urls);
+                                form.setValue(`answers.${answerIndex}.nonConformityCount`, Math.min(10, urls.length));
                               }}
                             />
                             {currentPhotos.length === 0 && (
-                              <p className="text-xs text-slate-400 mt-2">Uygunsuzluk varsa fotoğraf ekleyebilirsiniz</p>
+                              <p className="text-xs text-slate-400 mt-2">Uygunsuzluk yoksa boş bırakın · Uygunsuzluk varsa fotoğraf çekin</p>
                             )}
                           </div>
                         </div>
