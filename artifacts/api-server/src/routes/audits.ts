@@ -21,8 +21,7 @@ const createAuditSchema = z.object({
 });
 
 function calcScore(nonConformityCount: number, maxScore: number): number {
-  const deduction = nonConformityCount * 2;
-  return Math.max(0, maxScore - deduction);
+  return Math.max(0, maxScore - nonConformityCount);
 }
 
 router.get("/stats/summary", async (req, res) => {

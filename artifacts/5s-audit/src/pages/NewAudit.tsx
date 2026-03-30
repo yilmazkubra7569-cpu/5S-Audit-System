@@ -276,11 +276,13 @@ export default function NewAudit() {
                                 <input
                                   type="number"
                                   min="0"
+                                  max="10"
                                   {...form.register(`answers.${answerIndex}.nonConformityCount`)}
                                   className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 focus:border-red-400 focus:ring-4 focus:ring-red-400/10 transition-all font-mono text-lg"
                                 />
                                 <span className="text-xs text-slate-400 shrink-0">Max: {q.maxScore} puan</span>
                               </div>
+                              <p className="text-xs text-slate-400 mt-1">Her bulgu -1 puan · 10 bulgu = 0 puan</p>
                               {form.formState.errors.answers?.[answerIndex]?.nonConformityCount && (
                                 <p className="text-red-500 text-xs mt-1">{form.formState.errors.answers[answerIndex]?.nonConformityCount?.message}</p>
                               )}
@@ -320,6 +322,30 @@ export default function NewAudit() {
                 </div>
               </div>
             ))}
+
+            {/* Live Score Summary */}
+            {(() => {
+              const answers = form.watch("answers");
+              const totalRaw = answers.reduce((sum, a) => {
+                const nc = Number(a.nonConformityCount) || 0;
+                return sum + Math.max(0, 10 - nc);
+              }, 0);
+              const maxTotal = answers.length * 10;
+              const pct = maxTotal > 0 ? Math.round((totalRaw / maxTotal) * 100) : 0;
+              const color = pct >= 90 ? "text-emerald-600 bg-emerald-50 border-emerald-200"
+                : pct >= 75 ? "text-orange-500 bg-orange-50 border-orange-200"
+                : pct >= 50 ? "text-yellow-600 bg-yellow-50 border-yellow-200"
+                : "text-red-600 bg-red-50 border-red-200";
+              return (
+                <div className={`rounded-2xl p-5 border flex items-center justify-between ${color}`}>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide opacity-70">Anlık Toplam Puan</p>
+                    <p className="text-sm mt-0.5 opacity-80">{totalRaw} / {maxTotal} puan · ({answers.length} soru × 10)</p>
+                  </div>
+                  <div className="text-5xl font-black font-mono">%{pct}</div>
+                </div>
+              );
+            })()}
 
             {/* General Notes */}
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
