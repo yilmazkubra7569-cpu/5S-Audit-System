@@ -145,9 +145,9 @@ export default function AuditDetail() {
             </div>
 
             <div className={`mt-8 p-6 rounded-2xl ${status.bg} border ${status.border} text-center`}>
-              <p className={`text-sm font-bold uppercase tracking-widest ${status.text} mb-2`}>Toplam Skor</p>
-              <h1 className={`text-5xl font-display font-black ${status.text}`}>%{Math.round(audit.scorePercentage)}</h1>
-              <p className={`text-sm mt-2 ${status.text} opacity-80 font-medium`}>{audit.totalScore} / {audit.maxTotalScore} Puan</p>
+              <p className={`text-sm font-bold uppercase tracking-widest ${status.text} mb-2`}>Toplam Puan</p>
+              <h1 className={`text-5xl font-display font-black ${status.text}`}>{Math.round(audit.scorePercentage)}</h1>
+              <p className={`text-sm mt-2 ${status.text} opacity-80 font-medium`}>Ham Skor: {audit.totalScore} / {audit.maxTotalScore} · Başarı Oranı: %{Math.round(audit.scorePercentage)}</p>
               <div className="mt-3">
                 <StatusBadge percentage={audit.scorePercentage} />
               </div>

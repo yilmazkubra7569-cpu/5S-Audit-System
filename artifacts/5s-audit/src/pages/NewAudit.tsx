@@ -343,7 +343,7 @@ export default function NewAudit() {
                     <p className="text-xs font-bold uppercase tracking-wide opacity-70">Anlık Toplam Puan</p>
                     <p className="text-sm mt-0.5 opacity-80">{totalRaw} / {maxTotal} puan · ({answers.length} soru × 10)</p>
                   </div>
-                  <div className="text-5xl font-black font-mono">%{pct}</div>
+                  <div className="text-4xl font-black font-mono">{pct} <span className="text-2xl font-bold opacity-70">puan</span></div>
                 </div>
               );
             })()}

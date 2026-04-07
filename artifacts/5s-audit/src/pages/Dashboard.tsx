@@ -50,7 +50,7 @@ export default function Dashboard() {
         </div>
         <div className="flex items-center gap-2 px-4 py-2 rounded-xl border-2 font-bold text-sm" style={{ borderColor: "#F26522", color: "#F26522", backgroundColor: "#FFF7F2" }}>
           <Target className="w-4 h-4" />
-          Hedef Skor: %{TARGET}
+          Hedef: {TARGET} Puan
         </div>
       </div>
 
@@ -76,7 +76,8 @@ export default function Dashboard() {
             <div>
               <p className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-1">Ortalama Skor</p>
               <div className="flex items-baseline gap-2">
-                <h2 className={`text-4xl font-display font-bold ${avgStatus.text}`}>%{Math.round(stats.avgScore)}</h2>
+                <h2 className={`text-4xl font-display font-bold ${avgStatus.text}`}>{Math.round(stats.avgScore)}</h2>
+                <span className={`text-sm font-semibold ${avgStatus.text} opacity-70`}>puan</span>
               </div>
             </div>
             <div className={`p-3 rounded-xl ${avgStatus.bg} ${avgStatus.text}`}>
@@ -88,9 +89,9 @@ export default function Dashboard() {
           </div>
           <div className="relative z-10 mt-3">
             <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
-              <span>Hedef: %{TARGET}</span>
+              <span>Hedef: {TARGET} puan</span>
               <span className={stats.avgScore >= TARGET ? "text-emerald-600 font-bold" : "text-red-500 font-bold"}>
-                {stats.avgScore >= TARGET ? `+${Math.round(stats.avgScore - TARGET)} üstünde` : `${Math.round(stats.avgScore - TARGET)} geride`}
+                {stats.avgScore >= TARGET ? `+${Math.round(stats.avgScore - TARGET)} puan üstünde` : `${Math.round(stats.avgScore - TARGET)} puan geride`}
               </span>
             </div>
             <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -121,10 +122,14 @@ export default function Dashboard() {
               </div>
               <p className={`text-sm font-medium ${belowTarget > 0 ? "text-red-500" : "text-emerald-600"}`}>
                 {belowTarget > 0
-                  ? `${belowTarget} bölüm hedefin (%${TARGET}) altında`
+                  ? `${belowTarget} bölüm hedefin (${TARGET} puan) altında`
                   : `Tüm bölümler hedefe ulaştı`}
               </p>
-              <p className="text-xs text-slate-500 mt-1">{aboveTarget} bölüm hedefte veya üzerinde</p>
+              {stats.departmentStats.length > 0 && (
+                <p className="text-xs font-bold mt-2" style={{ color: "#F26522" }}>
+                  Başarı Oranı: %{Math.round((aboveTarget / stats.departmentStats.length) * 100)}
+                </p>
+              )}
             </div>
           );
         })()}
@@ -155,19 +160,19 @@ export default function Dashboard() {
                   fontSize={12} 
                   tickLine={false} 
                   axisLine={false} 
-                  tickFormatter={(val) => `%${val}`}
+                  tickFormatter={(val) => `${val}`}
                 />
                 <Tooltip 
                   contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                   labelFormatter={(val) => format(parseISO(val as string), "d MMMM yyyy", { locale: tr })}
-                  formatter={(val: number) => [`%${val.toFixed(1)}`, 'Ortalama Skor']}
+                  formatter={(val: number) => [`${val.toFixed(0)} puan`, 'Ortalama Skor']}
                 />
                 <ReferenceLine
                   y={TARGET}
                   stroke="#F26522"
                   strokeDasharray="6 3"
                   strokeWidth={2}
-                  label={{ value: `Hedef %${TARGET}`, position: "insideTopRight", fill: "#F26522", fontSize: 11, fontWeight: "bold" }}
+                  label={{ value: `Hedef: ${TARGET} puan`, position: "insideTopRight", fill: "#F26522", fontSize: 11, fontWeight: "bold" }}
                 />
                 <Line 
                   type="monotone" 
@@ -205,19 +210,19 @@ export default function Dashboard() {
                   fontSize={12} 
                   tickLine={false} 
                   axisLine={false} 
-                  tickFormatter={(val) => `%${val}`}
+                  tickFormatter={(val) => `${val}`}
                 />
                 <Tooltip 
                   contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                   cursor={{ fill: '#f8fafc' }}
-                  formatter={(val: number) => [`%${val.toFixed(1)}`, 'Ortalama Skor']}
+                  formatter={(val: number) => [`${val.toFixed(0)} puan`, 'Ortalama Skor']}
                 />
                 <ReferenceLine
                   y={TARGET}
                   stroke="#F26522"
                   strokeDasharray="6 3"
                   strokeWidth={2}
-                  label={{ value: `Hedef %${TARGET}`, position: "insideTopRight", fill: "#F26522", fontSize: 11, fontWeight: "bold" }}
+                  label={{ value: `Hedef: ${TARGET} puan`, position: "insideTopRight", fill: "#F26522", fontSize: 11, fontWeight: "bold" }}
                 />
                 <Bar dataKey="avgScore" radius={[6, 6, 0, 0]}>
                   {stats.departmentStats.map((entry, index) => (
@@ -252,10 +257,10 @@ export default function Dashboard() {
                 <div className="mb-3">
                   <div className="flex items-end justify-between mb-1">
                     <span className={`text-2xl font-black font-mono ${aboveTarget ? "text-slate-800" : "text-red-600"}`}>
-                      %{Math.round(dept.avgScore)}
+                      {Math.round(dept.avgScore)} <span className="text-sm font-semibold opacity-60">puan</span>
                     </span>
                     <span className={`text-xs font-bold ${aboveTarget ? "text-emerald-600" : "text-red-500"}`}>
-                      {aboveTarget ? `+${diff} hedef üstü` : `-${diff} geride`}
+                      {aboveTarget ? `+${diff} puan üstü` : `-${diff} puan geride`}
                     </span>
                   </div>
                   <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
