@@ -7,7 +7,7 @@ const router: IRouter = Router();
 
 const createQuestionSchema = z.object({
   departmentId: z.number().optional().nullable(),
-  category: z.enum(["seiri", "seiton", "seiso", "seiketsu", "shitsuke"]),
+  category: z.enum(["1s", "2s", "3s", "4s", "5s", "6s"]),
   text: z.string().min(1),
   maxScore: z.number().int().min(1).default(10),
   orderIndex: z.number().int().default(0),

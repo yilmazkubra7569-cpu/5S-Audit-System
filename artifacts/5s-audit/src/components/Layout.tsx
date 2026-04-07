@@ -5,7 +5,6 @@ import {
   ClipboardCheck, 
   History, 
   Settings,
-  Factory
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -20,20 +19,25 @@ export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row font-sans">
+    <div className="min-h-screen flex flex-col md:flex-row font-sans" style={{ backgroundColor: "#F5F5F5" }}>
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0 sticky top-0 md:h-screen z-20 shadow-xl">
-        <div className="p-6 flex items-center gap-3 bg-slate-950/50 shadow-sm">
-          <div className="w-10 h-10 rounded-lg bg-sky-600 flex items-center justify-center text-white shadow-inner">
-            <Factory className="w-6 h-6" />
+      <aside className="w-full md:w-64 text-white flex flex-col shrink-0 sticky top-0 md:h-screen z-20 shadow-2xl" style={{ backgroundColor: "#1C1C1C" }}>
+        {/* Logo area */}
+        <div className="p-5 flex flex-col items-start gap-1 border-b" style={{ borderColor: "#2D2D2D" }}>
+          <div className="flex items-center gap-3 mb-1">
+            <div className="w-9 h-9 rounded flex items-center justify-center font-black text-white text-sm tracking-tighter" style={{ backgroundColor: "#F26522" }}>
+              PM
+            </div>
+            <div>
+              <p className="text-white font-black text-base tracking-widest uppercase leading-none" style={{ letterSpacing: "0.12em" }}>PUTZMEISTER</p>
+              <p className="text-xs font-medium tracking-wider uppercase" style={{ color: "#F26522" }}>Beton Pompa A.Ş.</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-display font-bold text-white tracking-wide">5S Denetim</h1>
-            <p className="text-xs text-slate-400 font-medium tracking-wider uppercase">Endüstriyel Sistem</p>
-          </div>
+          <div className="w-full h-px mt-2" style={{ backgroundColor: "#2D2D2D" }} />
+          <p className="text-xs font-bold tracking-widest uppercase mt-2" style={{ color: "#8A8A8A" }}>6S Denetim Sistemi</p>
         </div>
 
-        <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+        <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
           {NAV_ITEMS.map((item) => {
             const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
             return (
@@ -41,26 +45,26 @@ export function Layout({ children }: { children: ReactNode }) {
                 key={item.href} 
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group font-medium",
+                  "flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-150 group font-semibold text-sm",
                   isActive 
-                    ? "bg-sky-600/10 text-sky-400" 
-                    : "hover:bg-slate-800 hover:text-white"
+                    ? "text-white" 
+                    : "hover:text-white"
                 )}
+                style={isActive ? { backgroundColor: "#F26522" } : { color: "#8A8A8A" }}
+                onMouseEnter={e => { if (!isActive) (e.currentTarget as HTMLElement).style.backgroundColor = "#2D2D2D"; }}
+                onMouseLeave={e => { if (!isActive) (e.currentTarget as HTMLElement).style.backgroundColor = "transparent"; }}
               >
-                <item.icon className={cn(
-                  "w-5 h-5 transition-transform duration-200", 
-                  isActive ? "text-sky-500" : "text-slate-500 group-hover:text-slate-300 group-hover:scale-110"
-                )} />
+                <item.icon className={cn("w-5 h-5 shrink-0", isActive ? "text-white" : "")} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
         
-        <div className="p-4 mt-auto">
-          <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
-            <p className="text-xs text-slate-400 mb-1">Sistem Durumu</p>
-            <div className="flex items-center gap-2 text-sm text-emerald-400 font-medium">
+        <div className="p-4 mt-auto border-t" style={{ borderColor: "#2D2D2D" }}>
+          <div className="rounded-lg p-3" style={{ backgroundColor: "#2D2D2D" }}>
+            <p className="text-xs mb-1.5 font-semibold uppercase tracking-wider" style={{ color: "#8A8A8A" }}>Sistem Durumu</p>
+            <div className="flex items-center gap-2 text-sm font-bold text-emerald-400">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -73,17 +77,10 @@ export function Layout({ children }: { children: ReactNode }) {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0 relative">
-        {/* Background decorative image */}
-        <div 
-          className="absolute inset-0 pointer-events-none opacity-[0.03] z-0"
-          style={{ 
-            backgroundImage: `url('${import.meta.env.BASE_URL}images/industrial-bg.png')`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center'
-          }}
-        />
+        {/* Orange top accent bar */}
+        <div className="h-1 w-full" style={{ backgroundColor: "#F26522" }} />
         
-        <div className="flex-1 p-4 md:p-8 overflow-x-hidden relative z-10">
+        <div className="flex-1 p-4 md:p-8 overflow-x-hidden">
           <div className="max-w-7xl mx-auto">
             {children}
           </div>

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { Layout } from "@/components/Layout";
 import { useDepartments, useAddDepartment, useRemoveDepartment } from "@/hooks/use-departments";
 import { useQuestions, useAddQuestion, useRemoveQuestion } from "@/hooks/use-questions";
-import { CATEGORY_LABELS } from "@/lib/utils";
+import { CATEGORY_LABELS, CATEGORIES } from "@/lib/utils";
 import { Settings as SettingsIcon, Plus, Trash2, Layers, HelpCircle } from "lucide-react";
 
 // Schemas
@@ -17,7 +17,7 @@ const deptSchema = z.object({
 
 const questionSchema = z.object({
   departmentId: z.coerce.number().optional().nullable(),
-  category: z.enum(["seiri", "seiton", "seiso", "seiketsu", "shitsuke"]),
+  category: z.enum(["1s", "2s", "3s", "4s", "5s", "6s"]),
   text: z.string().min(5, "Soru metni çok kısa"),
   maxScore: z.coerce.number().min(1),
   orderIndex: z.coerce.number().min(0),
@@ -44,7 +44,7 @@ export default function Settings() {
 
   const qForm = useForm<z.infer<typeof questionSchema>>({
     resolver: zodResolver(questionSchema),
-    defaultValues: { category: "seiri", text: "", maxScore: 10, orderIndex: 0, isGlobal: true, departmentId: null }
+    defaultValues: { category: "1s", text: "", maxScore: 10, orderIndex: 0, isGlobal: true, departmentId: null }
   });
 
   const onAddDept = (data: z.infer<typeof deptSchema>) => {
@@ -162,10 +162,10 @@ export default function Settings() {
               <h3 className="font-display font-bold text-lg text-slate-800 mb-4">Yeni Soru Ekle</h3>
               <form onSubmit={qForm.handleSubmit(onAddQuestion)} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1">Kategori (5S)</label>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1">Kategori (6S)</label>
                   <select {...qForm.register("category")} className="w-full px-4 py-2 rounded-lg border-2 border-slate-200 focus:border-sky-500 outline-none">
-                    {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
-                      <option key={k} value={k}>{v}</option>
+                    {CATEGORIES.map(k => (
+                      <option key={k} value={k}>{CATEGORY_LABELS[k]}</option>
                     ))}
                   </select>
                 </div>
@@ -238,7 +238,7 @@ export default function Settings() {
                     {questions?.map(q => (
                       <tr key={q.id} className="hover:bg-slate-50 group">
                         <td className="px-4 py-3 whitespace-nowrap">
-                          <span className="px-2 py-1 bg-slate-100 text-slate-600 rounded text-xs font-bold uppercase">{q.category}</span>
+                          <span className="px-2 py-1 bg-orange-100 text-orange-700 rounded text-xs font-bold">{CATEGORY_LABELS[q.category] || q.category}</span>
                         </td>
                         <td className="px-4 py-3 text-slate-800 font-medium">{q.text}</td>
                         <td className="px-4 py-3 text-center text-slate-500 font-mono">{q.maxScore}</td>

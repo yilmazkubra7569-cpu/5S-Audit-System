@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { CATEGORY_LABELS, getScoreColorStatus, cn } from "@/lib/utils";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
-import { ArrowLeft, Calendar, User, Factory, ClipboardList, Info, Camera, ZoomIn, X } from "lucide-react";
+import { ArrowLeft, Calendar, User, Factory, ClipboardList, Info, Camera, ZoomIn, X, FileText, Sheet } from "lucide-react";
 import { useState } from "react";
 
 function PhotoLightbox({ photos, onClose, initialIndex }: { photos: string[]; onClose: () => void; initialIndex: number }) {
@@ -78,10 +78,31 @@ export default function AuditDetail() {
         />
       )}
 
-      <div className="mb-6">
+      <div className="mb-6 flex items-center justify-between gap-4 flex-wrap">
         <Link href="/history" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 font-medium transition-colors">
           <ArrowLeft className="w-4 h-4" /> Listeye Dön
         </Link>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider mr-1">Dışa Aktar:</span>
+          <a
+            href={`/api/audits/${id}/export/docx`}
+            download
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95"
+            style={{ backgroundColor: "#2B5797" }}
+          >
+            <FileText className="w-4 h-4" />
+            Word
+          </a>
+          <a
+            href={`/api/audits/${id}/export/xlsx`}
+            download
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95"
+            style={{ backgroundColor: "#217346" }}
+          >
+            <Sheet className="w-4 h-4" />
+            Excel
+          </a>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

@@ -12,10 +12,23 @@ export function getScoreColorStatus(percentage: number) {
   return { bg: "bg-red-100", text: "text-red-700", border: "border-red-200", badge: "bg-red-500", label: "Kritik" };
 }
 
+export const CATEGORIES = ["1s", "2s", "3s", "4s", "5s", "6s"] as const;
+export type Category = typeof CATEGORIES[number];
+
 export const CATEGORY_LABELS: Record<string, string> = {
-  seiri: "1S: Sınıfla (Seiri)",
-  seiton: "2S: Sırala (Seiton)",
-  seiso: "3S: Sil Süpür (Seiso)",
-  seiketsu: "4S: Standartlaştır (Seiketsu)",
-  shitsuke: "5S: Sürdür (Shitsuke)"
+  "1s": "1S – Sınıflandır",
+  "2s": "2S – Sırala & Düzenle",
+  "3s": "3S – Sil & Temizle",
+  "4s": "4S – Standartlaştır",
+  "5s": "5S – Sürdür & Disiplin",
+  "6s": "6S – Güvenlik",
+};
+
+export const CATEGORY_COLORS: Record<string, string> = {
+  "1s": "#EF4444",
+  "2s": "#F59E0B",
+  "3s": "#10B981",
+  "4s": "#3B82F6",
+  "5s": "#8B5CF6",
+  "6s": "#F26522",
 };
