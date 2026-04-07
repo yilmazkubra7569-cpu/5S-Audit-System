@@ -4,11 +4,13 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { getScoreColorStatus } from "@/lib/utils";
 import { 
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, Cell
+  BarChart, Bar, Cell, ReferenceLine
 } from 'recharts';
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
-import { Factory, TrendingUp, AlertTriangle, ShieldCheck, ClipboardCheck } from "lucide-react";
+import { Factory, TrendingUp, AlertTriangle, ShieldCheck, ClipboardCheck, Target, CheckCircle2, XCircle } from "lucide-react";
+
+const TARGET = 70;
 
 export default function Dashboard() {
   const { data: stats, isLoading, isError } = useAuditStats(30);
@@ -41,9 +43,15 @@ export default function Dashboard() {
 
   return (
     <Layout>
-      <div className="mb-8">
-        <h1 className="text-3xl font-display font-bold text-slate-900">Fabrika Genel Bakış</h1>
-        <p className="text-slate-500 mt-1">Son 30 günlük 5S denetim performans raporu</p>
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-display font-bold text-slate-900">Fabrika Genel Bakış</h1>
+          <p className="text-slate-500 mt-1">Son 30 günlük 6S denetim performans raporu</p>
+        </div>
+        <div className="flex items-center gap-2 px-4 py-2 rounded-xl border-2 font-bold text-sm" style={{ borderColor: "#F26522", color: "#F26522", backgroundColor: "#FFF7F2" }}>
+          <Target className="w-4 h-4" />
+          Hedef Skor: %{TARGET}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -75,26 +83,51 @@ export default function Dashboard() {
               <ShieldCheck className="w-6 h-6" />
             </div>
           </div>
-          <div className="relative z-10 mt-4">
+          <div className="relative z-10 mt-3 flex items-center gap-2">
             <StatusBadge percentage={stats.avgScore} />
+          </div>
+          <div className="relative z-10 mt-3">
+            <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
+              <span>Hedef: %{TARGET}</span>
+              <span className={stats.avgScore >= TARGET ? "text-emerald-600 font-bold" : "text-red-500 font-bold"}>
+                {stats.avgScore >= TARGET ? `+${Math.round(stats.avgScore - TARGET)} üstünde` : `${Math.round(stats.avgScore - TARGET)} geride`}
+              </span>
+            </div>
+            <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div className="h-full rounded-full transition-all duration-500" style={{ width: `${Math.min(100, stats.avgScore)}%`, backgroundColor: stats.avgScore >= TARGET ? "#10B981" : "#EF4444" }} />
+            </div>
+            <div className="relative" style={{ marginLeft: `${TARGET}%` }}>
+              <div className="absolute -top-2 w-px h-2 bg-orange-500" style={{ transform: "translateX(-50%)" }} />
+            </div>
           </div>
         </div>
 
-        {/* Action Needed Card (Mock logic based on low scores) */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between mb-4">
-             <div>
-              <p className="text-sm font-medium text-slate-500 uppercase tracking-wider mb-1">Kritik Bölümler</p>
-              <h2 className="text-4xl font-display font-bold text-slate-900">
-                {stats.departmentStats.filter(d => d.avgScore < 75).length}
-              </h2>
+        {/* Kritik Bölümler */}
+        {(() => {
+          const belowTarget = stats.departmentStats.filter(d => d.avgScore < TARGET).length;
+          const aboveTarget = stats.departmentStats.filter(d => d.avgScore >= TARGET).length;
+          return (
+            <div className={`rounded-2xl p-6 shadow-sm border flex flex-col hover:shadow-md transition-shadow ${belowTarget > 0 ? "bg-red-50 border-red-200" : "bg-emerald-50 border-emerald-200"}`}>
+              <div className="flex items-start justify-between mb-4">
+                <div>
+                  <p className={`text-sm font-medium uppercase tracking-wider mb-1 ${belowTarget > 0 ? "text-red-500" : "text-emerald-600"}`}>Hedefe Göre Durum</p>
+                  <h2 className={`text-4xl font-display font-bold ${belowTarget > 0 ? "text-red-600" : "text-emerald-600"}`}>
+                    {belowTarget > 0 ? belowTarget : "✓"}
+                  </h2>
+                </div>
+                <div className={`p-3 rounded-xl ${belowTarget > 0 ? "bg-red-100 text-red-600" : "bg-emerald-100 text-emerald-600"}`}>
+                  {belowTarget > 0 ? <AlertTriangle className="w-6 h-6" /> : <ShieldCheck className="w-6 h-6" />}
+                </div>
+              </div>
+              <p className={`text-sm font-medium ${belowTarget > 0 ? "text-red-500" : "text-emerald-600"}`}>
+                {belowTarget > 0
+                  ? `${belowTarget} bölüm hedefin (%${TARGET}) altında`
+                  : `Tüm bölümler hedefe ulaştı`}
+              </p>
+              <p className="text-xs text-slate-500 mt-1">{aboveTarget} bölüm hedefte veya üzerinde</p>
             </div>
-            <div className="p-3 bg-red-100 text-red-600 rounded-xl">
-              <AlertTriangle className="w-6 h-6" />
-            </div>
-          </div>
-          <p className="text-sm text-slate-500">75 puan altındaki bölüm sayısı</p>
-        </div>
+          );
+        })()}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -128,6 +161,13 @@ export default function Dashboard() {
                   contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                   labelFormatter={(val) => format(parseISO(val as string), "d MMMM yyyy", { locale: tr })}
                   formatter={(val: number) => [`%${val.toFixed(1)}`, 'Ortalama Skor']}
+                />
+                <ReferenceLine
+                  y={TARGET}
+                  stroke="#F26522"
+                  strokeDasharray="6 3"
+                  strokeWidth={2}
+                  label={{ value: `Hedef %${TARGET}`, position: "insideTopRight", fill: "#F26522", fontSize: 11, fontWeight: "bold" }}
                 />
                 <Line 
                   type="monotone" 
@@ -172,9 +212,16 @@ export default function Dashboard() {
                   cursor={{ fill: '#f8fafc' }}
                   formatter={(val: number) => [`%${val.toFixed(1)}`, 'Ortalama Skor']}
                 />
+                <ReferenceLine
+                  y={TARGET}
+                  stroke="#F26522"
+                  strokeDasharray="6 3"
+                  strokeWidth={2}
+                  label={{ value: `Hedef %${TARGET}`, position: "insideTopRight", fill: "#F26522", fontSize: 11, fontWeight: "bold" }}
+                />
                 <Bar dataKey="avgScore" radius={[6, 6, 0, 0]}>
                   {stats.departmentStats.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.departmentColor || '#94a3b8'} />
+                    <Cell key={`cell-${index}`} fill={entry.avgScore >= TARGET ? (entry.departmentColor || '#94a3b8') : '#EF4444'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -187,24 +234,44 @@ export default function Dashboard() {
       <div className="mt-8">
         <h3 className="text-xl font-display font-bold text-slate-800 mb-4">Bölüm Detayları</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {stats.departmentStats.map((dept) => (
-            <div key={dept.departmentId} className="bg-white rounded-xl border border-slate-200 p-5 hover:border-slate-300 transition-colors shadow-sm">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-4 h-4 rounded-full" style={{ backgroundColor: dept.departmentColor }}></div>
-                <h4 className="font-bold text-slate-700">{dept.departmentName}</h4>
-              </div>
-              <div className="flex justify-between items-end">
-                <div>
-                  <p className="text-xs text-slate-500 mb-1">Ortalama</p>
+          {stats.departmentStats.map((dept) => {
+            const aboveTarget = dept.avgScore >= TARGET;
+            const diff = Math.abs(Math.round(dept.avgScore - TARGET));
+            return (
+              <div key={dept.departmentId} className={`rounded-xl border p-5 transition-colors shadow-sm ${aboveTarget ? "bg-white border-slate-200 hover:border-slate-300" : "bg-red-50 border-red-200 hover:border-red-300"}`}>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: dept.departmentColor }}></div>
+                    <h4 className="font-bold text-slate-700 text-sm">{dept.departmentName}</h4>
+                  </div>
+                  {aboveTarget
+                    ? <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    : <XCircle className="w-4 h-4 text-red-500 shrink-0" />
+                  }
+                </div>
+                <div className="mb-3">
+                  <div className="flex items-end justify-between mb-1">
+                    <span className={`text-2xl font-black font-mono ${aboveTarget ? "text-slate-800" : "text-red-600"}`}>
+                      %{Math.round(dept.avgScore)}
+                    </span>
+                    <span className={`text-xs font-bold ${aboveTarget ? "text-emerald-600" : "text-red-500"}`}>
+                      {aboveTarget ? `+${diff} hedef üstü` : `-${diff} geride`}
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div className="h-full rounded-full" style={{ width: `${Math.min(100, dept.avgScore)}%`, backgroundColor: aboveTarget ? "#10B981" : "#EF4444" }} />
+                  </div>
+                  <div className="relative" style={{ marginLeft: `${TARGET}%` }}>
+                    <div className="absolute w-0.5 h-1.5 -top-1.5 bg-orange-500" style={{ transform: "translateX(-50%)" }} />
+                  </div>
+                </div>
+                <div className="flex justify-between items-center">
                   <StatusBadge percentage={dept.avgScore} />
-                </div>
-                <div className="text-right">
-                  <p className="text-xs text-slate-500 mb-1">Denetim</p>
-                  <p className="font-semibold text-slate-700">{dept.auditCount}</p>
+                  <p className="text-xs text-slate-400">{dept.auditCount} denetim</p>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </Layout>
