@@ -327,23 +327,41 @@ export default function NewAudit() {
             {/* Live Score Summary */}
             {(() => {
               const answers = form.watch("answers");
-              const totalRaw = answers.reduce((sum, a) => {
+              // Category-based scoring: sum NC per category, then max(0, 10 - catNC)
+              const catNC = new Map<string, number>();
+              answers.forEach((a, i) => {
+                const cat = questions?.[i]?.category ?? "unknown";
                 const nc = Number(a.nonConformityCount) || 0;
-                return sum + Math.max(0, 10 - nc);
-              }, 0);
-              const maxTotal = answers.length * 10;
+                catNC.set(cat, (catNC.get(cat) ?? 0) + nc);
+              });
+              const catScores = Array.from(catNC.entries()).map(([cat, nc]) => ({
+                cat,
+                score: Math.max(0, 10 - nc),
+                nc,
+              }));
+              const totalRaw = catScores.reduce((s, c) => s + c.score, 0);
+              const maxTotal = catNC.size * 10;
               const pct = maxTotal > 0 ? Math.round((totalRaw / maxTotal) * 100) : 0;
               const color = pct >= 90 ? "text-emerald-600 bg-emerald-50 border-emerald-200"
                 : pct >= 75 ? "text-orange-500 bg-orange-50 border-orange-200"
                 : pct >= 50 ? "text-yellow-600 bg-yellow-50 border-yellow-200"
                 : "text-red-600 bg-red-50 border-red-200";
               return (
-                <div className={`rounded-2xl p-5 border flex items-center justify-between ${color}`}>
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wide opacity-70">Anlık Toplam Puan</p>
-                    <p className="text-sm mt-0.5 opacity-80">{totalRaw} / {maxTotal} puan · ({answers.length} soru × 10)</p>
+                <div className={`rounded-2xl p-5 border ${color}`}>
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide opacity-70">Anlık Toplam Puan</p>
+                      <p className="text-sm mt-0.5 opacity-80">Topla({catScores.map(c => `${CATEGORY_LABELS[c.cat] ?? c.cat}:${c.score}`).join(" + ")}) / {maxTotal} × 100</p>
+                    </div>
+                    <div className="text-4xl font-black font-mono">{pct} <span className="text-2xl font-bold opacity-70">puan</span></div>
                   </div>
-                  <div className="text-4xl font-black font-mono">{pct} <span className="text-2xl font-bold opacity-70">puan</span></div>
+                  <div className="flex flex-wrap gap-2">
+                    {catScores.map(c => (
+                      <span key={c.cat} className="text-xs font-bold px-2 py-1 rounded-lg bg-white/50 border border-current opacity-80">
+                        {CATEGORY_LABELS[c.cat] ?? c.cat}: {c.score}/10 ({c.nc} kusur)
+                      </span>
+                    ))}
+                  </div>
                 </div>
               );
             })()}

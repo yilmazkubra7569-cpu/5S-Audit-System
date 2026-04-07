@@ -20,8 +20,8 @@ const createAuditSchema = z.object({
   notes: z.string().optional().nullable(),
 });
 
-function calcScore(nonConformityCount: number, maxScore: number): number {
-  return Math.max(0, maxScore - nonConformityCount);
+function calcCategoryScore(totalNonConformities: number): number {
+  return Math.max(0, 10 - totalNonConformities);
 }
 
 router.get("/stats/summary", async (req, res) => {
@@ -169,30 +169,43 @@ router.post("/", async (req, res) => {
 
     const questionMap = new Map(questions.map(q => [q.id, q]));
 
-    let totalScore = 0;
-    let maxTotalScore = 0;
+    // 1. Sum non-conformity counts per category
+    const categoryNC = new Map<string, number>();
+    for (const answer of body.answers) {
+      const question = questionMap.get(answer.questionId);
+      const cat = question?.category ?? "unknown";
+      categoryNC.set(cat, (categoryNC.get(cat) ?? 0) + answer.nonConformityCount);
+    }
 
+    // 2. Category score = max(0, 10 - total NC in that category)
+    const catScoreMap = new Map<string, number>();
+    for (const [cat, nc] of categoryNC) {
+      catScoreMap.set(cat, calcCategoryScore(nc));
+    }
+
+    // 3. Total = sum of category scores / (unique categories × 10) × 100
+    const uniqueCatCount = catScoreMap.size;
+    const totalScore = Array.from(catScoreMap.values()).reduce((a, b) => a + b, 0);
+    const maxTotalScore = uniqueCatCount * 10;
+    const scorePercentage = maxTotalScore > 0 ? (totalScore / maxTotalScore) * 100 : 0;
+
+    // 4. Store the category score in each answer's score field
     const processedAnswers = body.answers.map(answer => {
       const question = questionMap.get(answer.questionId);
-      const maxScore = question?.maxScore ?? 10;
-      const score = calcScore(answer.nonConformityCount, maxScore);
       const questionText = question?.text ?? "";
-      const questionCategory = question?.category ?? "seiri";
-      totalScore += score;
-      maxTotalScore += maxScore;
+      const questionCategory = question?.category ?? "unknown";
+      const score = catScoreMap.get(questionCategory) ?? 0;
       return {
         questionId: answer.questionId,
         nonConformityCount: answer.nonConformityCount,
         score,
-        maxScore,
+        maxScore: 10,
         notes: answer.notes ?? null,
         questionText,
         questionCategory,
         photos: JSON.stringify(answer.photos ?? []),
       };
     });
-
-    const scorePercentage = maxTotalScore > 0 ? (totalScore / maxTotalScore) * 100 : 0;
 
     const [audit] = await db
       .insert(auditsTable)

@@ -165,89 +165,122 @@ export default function AuditDetail() {
           )}
         </div>
 
-        {/* Right Column: Answers */}
+        {/* Right Column: Answers grouped by category */}
         <div className="lg:col-span-2 space-y-6">
           <h2 className="text-2xl font-display font-bold text-slate-900 flex items-center gap-2">
             <ClipboardList className="w-6 h-6 text-sky-600" />
-            Soru Detayları
+            Kategori Puanları
           </h2>
 
-          <div className="space-y-4">
-            {audit.answers.map((answer: any, index: number) => {
-              const hasNotes = !!answer.notes;
-              const hasNC = answer.nonConformityCount > 0;
-              let photos: string[] = [];
-              try {
-                photos = answer.photos ? (typeof answer.photos === "string" ? JSON.parse(answer.photos) : answer.photos) : [];
-              } catch { photos = []; }
+          {(() => {
+            // Group answers by category
+            const grouped = new Map<string, any[]>();
+            audit.answers.forEach((a: any) => {
+              const cat = a.questionCategory || "unknown";
+              if (!grouped.has(cat)) grouped.set(cat, []);
+              grouped.get(cat)!.push(a);
+            });
+
+            return Array.from(grouped.entries()).map(([cat, catAnswers]) => {
+              const totalNC = catAnswers.reduce((sum: number, a: any) => sum + (a.nonConformityCount || 0), 0);
+              const catScore = Math.max(0, 10 - totalNC);
+              const catLabel = CATEGORY_LABELS[cat] || cat;
 
               return (
-                <div key={index} className={cn(
-                  "bg-white rounded-xl shadow-sm border p-5 transition-all",
-                  hasNC ? "border-orange-200 shadow-orange-50" : "border-slate-200"
+                <div key={cat} className={cn(
+                  "bg-white rounded-2xl shadow-sm border overflow-hidden",
+                  totalNC > 0 ? "border-orange-200" : "border-slate-200"
                 )}>
-                  <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-3">
-                    <div className="flex-1">
-                      {answer.questionCategory && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 bg-sky-100 text-sky-700 rounded mb-2 inline-block uppercase tracking-wide">
-                          {CATEGORY_LABELS[answer.questionCategory] || answer.questionCategory}
-                        </span>
-                      )}
-                      <p className="text-slate-800 font-medium leading-snug mt-1">
-                        {answer.questionText || `Soru #${answer.questionId}`}
-                      </p>
+                  {/* Category header */}
+                  <div className={cn(
+                    "flex items-center justify-between px-6 py-4",
+                    totalNC > 0 ? "bg-orange-50" : "bg-emerald-50"
+                  )}>
+                    <div className="flex items-center gap-3">
+                      <span className={cn(
+                        "text-xs font-black px-3 py-1 rounded-full uppercase tracking-widest",
+                        totalNC > 0 ? "bg-orange-500 text-white" : "bg-emerald-500 text-white"
+                      )}>
+                        {catLabel}
+                      </span>
+                      <span className={cn("text-sm font-semibold", totalNC > 0 ? "text-orange-700" : "text-emerald-700")}>
+                        Toplam Kusur: {totalNC}
+                      </span>
                     </div>
-                    <div className="flex items-center gap-4 shrink-0 bg-slate-50 px-4 py-2 rounded-lg border border-slate-100">
-                      <div className="text-center">
-                        <p className="text-[10px] uppercase text-slate-400 font-bold">Uygunsuzluk</p>
-                        <p className={cn("text-xl font-bold font-mono", hasNC ? "text-orange-600" : "text-emerald-600")}>
-                          {answer.nonConformityCount}
-                        </p>
-                      </div>
-                      <div className="w-px h-8 bg-slate-200"></div>
-                      <div className="text-center">
-                        <p className="text-[10px] uppercase text-slate-400 font-bold">Puan</p>
-                        <p className="text-xl font-bold text-slate-800 font-mono">
-                          {answer.score}<span className="text-sm text-slate-400">/{answer.maxScore}</span>
-                        </p>
-                      </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-slate-500 font-semibold">Kategori Puanı:</span>
+                      <span className={cn(
+                        "text-2xl font-black font-mono",
+                        catScore === 10 ? "text-emerald-600" : catScore >= 7 ? "text-orange-500" : "text-red-600"
+                      )}>
+                        {catScore}
+                      </span>
+                      <span className="text-sm text-slate-400 font-semibold">/ 10</span>
                     </div>
                   </div>
 
-                  {hasNotes && (
-                    <div className="mt-3 bg-amber-50 text-amber-800 text-sm p-3 rounded-lg border border-amber-100">
-                      <strong>Not:</strong> {answer.notes}
-                    </div>
-                  )}
+                  {/* Questions in this category */}
+                  <div className="divide-y divide-slate-100">
+                    {catAnswers.map((answer: any, idx: number) => {
+                      const hasNotes = !!answer.notes;
+                      const hasNC = answer.nonConformityCount > 0;
+                      let photos: string[] = [];
+                      try {
+                        photos = answer.photos ? (typeof answer.photos === "string" ? JSON.parse(answer.photos) : answer.photos) : [];
+                      } catch { photos = []; }
 
-                  {/* Photos */}
-                  {photos.length > 0 && (
-                    <div className="mt-3">
-                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2 flex items-center gap-1">
-                        <Camera className="w-3.5 h-3.5" />
-                        Uygunsuzluk Fotoğrafları ({photos.length})
-                      </p>
-                      <div className="flex gap-2 flex-wrap">
-                        {photos.map((url, i) => (
-                          <button
-                            key={i}
-                            type="button"
-                            onClick={() => setLightbox({ photos, index: i })}
-                            className="relative w-20 h-20 rounded-lg overflow-hidden border-2 border-slate-200 hover:border-sky-400 shadow-sm group transition-all"
-                          >
-                            <img src={url} alt={`Fotoğraf ${i + 1}`} className="w-full h-full object-cover" />
-                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                              <ZoomIn className="w-5 h-5 text-white" />
+                      return (
+                        <div key={idx} className="px-6 py-4">
+                          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <p className="text-slate-800 font-medium leading-snug flex-1">
+                              {answer.questionText || `Soru #${answer.questionId}`}
+                            </p>
+                            <div className={cn(
+                              "flex items-center gap-2 shrink-0 px-3 py-1.5 rounded-lg text-sm font-bold",
+                              hasNC ? "bg-orange-100 text-orange-700" : "bg-emerald-100 text-emerald-700"
+                            )}>
+                              <Camera className="w-4 h-4" />
+                              {answer.nonConformityCount} kusur
                             </div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                          </div>
+
+                          {hasNotes && (
+                            <div className="mt-2 bg-amber-50 text-amber-800 text-sm p-3 rounded-lg border border-amber-100">
+                              <strong>Not:</strong> {answer.notes}
+                            </div>
+                          )}
+
+                          {photos.length > 0 && (
+                            <div className="mt-3">
+                              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2 flex items-center gap-1">
+                                <Camera className="w-3.5 h-3.5" />
+                                Uygunsuzluk Fotoğrafları ({photos.length})
+                              </p>
+                              <div className="flex gap-2 flex-wrap">
+                                {photos.map((url: string, i: number) => (
+                                  <button
+                                    key={i}
+                                    type="button"
+                                    onClick={() => setLightbox({ photos, index: i })}
+                                    className="relative w-20 h-20 rounded-lg overflow-hidden border-2 border-slate-200 hover:border-sky-400 shadow-sm group transition-all"
+                                  >
+                                    <img src={url} alt={`Fotoğraf ${i + 1}`} className="w-full h-full object-cover" />
+                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                      <ZoomIn className="w-5 h-5 text-white" />
+                                    </div>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               );
-            })}
-          </div>
+            });
+          })()}
         </div>
 
       </div>
