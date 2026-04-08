@@ -23,17 +23,18 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* Sidebar */}
       <aside className="w-full md:w-64 text-white flex flex-col shrink-0 sticky top-0 md:h-screen z-20 shadow-2xl" style={{ backgroundColor: "#1C1C1C" }}>
         {/* Logo area */}
-        <div className="p-5 flex flex-col items-start gap-1 border-b" style={{ borderColor: "#2D2D2D" }}>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-9 h-9 rounded flex items-center justify-center font-black text-white text-sm tracking-tighter" style={{ backgroundColor: "#F26522" }}>
-              PM
+        <div className="px-4 pt-5 pb-4 flex flex-col items-start gap-1 border-b" style={{ borderColor: "#2D2D2D" }}>
+          {/* Elephant logo + brand name row */}
+          <div className="flex items-center gap-3 w-full">
+            <div className="shrink-0 w-14 h-14 rounded-xl flex items-center justify-center" style={{ backgroundColor: "#2D2D2D" }}>
+              <img src="/putzmeister-elephant.svg" alt="Putzmeister Fil" className="w-11 h-11 object-contain" />
             </div>
-            <div>
-              <p className="text-white font-black text-base tracking-widest uppercase leading-none" style={{ letterSpacing: "0.12em" }}>PUTZMEISTER</p>
-              <p className="text-xs font-medium tracking-wider uppercase" style={{ color: "#F26522" }}>Beton Pompa A.Ş.</p>
+            <div className="flex flex-col min-w-0">
+              <p className="text-white font-black text-sm tracking-widest uppercase leading-tight" style={{ letterSpacing: "0.10em" }}>PUTZMEISTER</p>
+              <p className="text-xs font-semibold leading-tight mt-0.5" style={{ color: "#F26522" }}>Beton Pompa A.Ş.</p>
             </div>
           </div>
-          <div className="w-full h-px mt-2" style={{ backgroundColor: "#2D2D2D" }} />
+          <div className="w-full h-px mt-3" style={{ backgroundColor: "#2D2D2D" }} />
           <p className="text-xs font-bold tracking-widest uppercase mt-2" style={{ color: "#8A8A8A" }}>6S Denetim Sistemi</p>
         </div>
 

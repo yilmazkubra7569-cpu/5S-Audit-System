@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" fill="none">
+  <!-- Body -->
+  <ellipse cx="62" cy="62" rx="32" ry="26" fill="#F26522"/>
+  <!-- Head -->
+  <ellipse cx="30" cy="46" rx="20" ry="18" fill="#F26522"/>
+  <!-- Ear -->
+  <ellipse cx="18" cy="44" rx="11" ry="14" fill="#D4541A"/>
+  <!-- Trunk (raised up) -->
+  <path d="M 14 38 C 6 32, 2 20, 8 12 C 10 8, 16 6, 19 10 C 22 14, 18 20, 16 26 C 14 32, 16 36, 20 38" fill="#F26522"/>
+  <!-- Trunk tip -->
+  <ellipse cx="13" cy="10" rx="5" ry="4" fill="#F26522"/>
+  <!-- Mouth/tusk hint -->
+  <path d="M 22 58 C 26 62, 32 64, 28 70" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.4"/>
+  <!-- Front legs -->
+  <rect x="38" y="82" width="12" height="16" rx="5" fill="#F26522"/>
+  <rect x="54" y="84" width="12" height="14" rx="5" fill="#D4541A"/>
+  <!-- Back legs -->
+  <rect x="70" y="82" width="12" height="16" rx="5" fill="#F26522"/>
+  <rect x="84" y="84" width="10" height="14" rx="5" fill="#D4541A"/>
+  <!-- Feet -->
+  <ellipse cx="44" cy="98" rx="8" ry="3" fill="#C44A15"/>
+  <ellipse cx="60" cy="98" rx="7" ry="3" fill="#C44A15"/>
+  <ellipse cx="76" cy="98" rx="8" ry="3" fill="#C44A15"/>
+  <ellipse cx="89" cy="98" rx="6" ry="3" fill="#C44A15"/>
+  <!-- Tail -->
+  <path d="M 93 58 C 102 52, 108 58, 106 66" stroke="#F26522" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <circle cx="106" cy="68" r="3" fill="#D4541A"/>
+  <!-- Eye -->
+  <circle cx="22" cy="40" r="3.5" fill="white"/>
+  <circle cx="22" cy="40" r="2" fill="#1C1C1C"/>
+  <circle cx="23" cy="39" r="0.8" fill="white"/>
+  <!-- Toenails -->
+  <path d="M 38 96 Q 40 100 44 99" stroke="white" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.5"/>
+  <path d="M 48 97 Q 50 101 54 100" stroke="white" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.5"/>
+</svg>
