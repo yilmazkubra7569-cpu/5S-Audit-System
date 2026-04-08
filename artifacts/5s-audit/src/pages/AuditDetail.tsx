@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { CATEGORY_LABELS, getScoreColorStatus, cn } from "@/lib/utils";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
-import { ArrowLeft, Calendar, User, Factory, ClipboardList, Info, Camera, ZoomIn, X, FileText, Sheet, FileDown } from "lucide-react";
+import { ArrowLeft, Calendar, User, Factory, ClipboardList, Info, Camera, ZoomIn, X, FileText, Sheet, FileDown, Pencil } from "lucide-react";
 import { useState } from "react";
 
 function PhotoLightbox({ photos, onClose, initialIndex }: { photos: string[]; onClose: () => void; initialIndex: number }) {
@@ -82,8 +82,17 @@ export default function AuditDetail() {
         <Link href="/history" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 font-medium transition-colors">
           <ArrowLeft className="w-4 h-4" /> Listeye Dön
         </Link>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider mr-1">Dışa Aktar:</span>
+        <div className="flex items-center gap-3 flex-wrap">
+          <Link
+            href={`/history/${id}/edit`}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold border-2 transition-all hover:shadow-md"
+            style={{ borderColor: "#F26522", color: "#F26522", backgroundColor: "#FFF7F2" }}
+          >
+            <Pencil className="w-4 h-4" />
+            Düzenle
+          </Link>
+          <span className="text-xs text-slate-300">|</span>
+          <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Dışa Aktar:</span>
           <a
             href={`/api/audits/${id}/export/docx`}
             download

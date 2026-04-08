@@ -283,6 +283,98 @@ router.get("/:id", async (req, res) => {
   }
 });
 
+router.put("/:id", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const body = createAuditSchema.parse(req.body);
+
+    const existing = await db.select().from(auditsTable).where(eq(auditsTable.id, id));
+    if (existing.length === 0) {
+      res.status(404).json({ error: "Audit not found" });
+      return;
+    }
+
+    const dept = await db.select().from(departmentsTable).where(eq(departmentsTable.id, body.departmentId));
+    if (dept.length === 0) {
+      res.status(400).json({ error: "Department not found" });
+      return;
+    }
+
+    const questionIds = body.answers.map(a => a.questionId);
+    const questions = await db.select().from(questionsTable).where(
+      sql`${questionsTable.id} = ANY(${sql.raw(`ARRAY[${questionIds.join(",")}]::int[]`)})`
+    );
+    const questionMap = new Map(questions.map(q => [q.id, q]));
+
+    const categoryNC = new Map<string, number>();
+    for (const answer of body.answers) {
+      const question = questionMap.get(answer.questionId);
+      const cat = question?.category ?? "unknown";
+      categoryNC.set(cat, (categoryNC.get(cat) ?? 0) + answer.nonConformityCount);
+    }
+
+    const catScoreMap = new Map<string, number>();
+    for (const [cat, nc] of categoryNC) {
+      catScoreMap.set(cat, Math.max(0, 10 - nc));
+    }
+
+    const uniqueCatCount = catScoreMap.size;
+    const totalScore = Array.from(catScoreMap.values()).reduce((a, b) => a + b, 0);
+    const maxTotalScore = uniqueCatCount * 10;
+    const scorePercentage = maxTotalScore > 0 ? (totalScore / maxTotalScore) * 100 : 0;
+
+    const processedAnswers = body.answers.map(answer => {
+      const question = questionMap.get(answer.questionId);
+      const questionCategory = question?.category ?? "unknown";
+      const score = catScoreMap.get(questionCategory) ?? 0;
+      return {
+        auditId: id,
+        questionId: answer.questionId,
+        nonConformityCount: answer.nonConformityCount,
+        score,
+        maxScore: 10,
+        notes: answer.notes ?? null,
+        questionText: question?.text ?? "",
+        questionCategory,
+        photos: JSON.stringify(answer.photos ?? []),
+      };
+    });
+
+    // Replace answers and update audit atomically
+    await db.delete(auditAnswersTable).where(eq(auditAnswersTable.auditId, id));
+
+    const [updatedAudit] = await db
+      .update(auditsTable)
+      .set({
+        departmentId: body.departmentId,
+        auditorName: body.auditorName,
+        auditDate: body.auditDate,
+        totalScore,
+        maxTotalScore,
+        scorePercentage: scorePercentage.toFixed(2),
+        notes: body.notes ?? null,
+      })
+      .where(eq(auditsTable.id, id))
+      .returning();
+
+    const answers = await db.insert(auditAnswersTable).values(processedAnswers).returning();
+
+    res.json({
+      ...updatedAudit,
+      departmentName: dept[0].name,
+      scorePercentage,
+      answers,
+    });
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      res.status(400).json({ error: err.errors });
+      return;
+    }
+    console.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 router.delete("/:id", async (req, res) => {
   try {
     const id = parseInt(req.params.id);

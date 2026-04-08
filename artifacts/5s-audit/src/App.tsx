@@ -9,6 +9,7 @@ import Dashboard from "@/pages/Dashboard";
 import NewAudit from "@/pages/NewAudit";
 import AuditHistory from "@/pages/AuditHistory";
 import AuditDetail from "@/pages/AuditDetail";
+import EditAudit from "@/pages/EditAudit";
 import Settings from "@/pages/Settings";
 
 // Setup QueryClient with better defaults for app flow
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/" component={Dashboard} />
       <Route path="/new-audit" component={NewAudit} />
       <Route path="/history" component={AuditHistory} />
+      <Route path="/history/:id/edit" component={EditAudit} />
       <Route path="/history/:id" component={AuditDetail} />
       <Route path="/settings" component={Settings} />
       <Route component={NotFound} />
