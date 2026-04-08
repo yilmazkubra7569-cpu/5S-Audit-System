@@ -23,19 +23,24 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* Sidebar */}
       <aside className="w-full md:w-64 text-white flex flex-col shrink-0 sticky top-0 md:h-screen z-20 shadow-2xl" style={{ backgroundColor: "#1C1C1C" }}>
         {/* Logo area */}
-        <div className="px-4 pt-5 pb-4 flex flex-col items-start gap-1 border-b" style={{ borderColor: "#2D2D2D" }}>
-          {/* Elephant logo + brand name row */}
-          <div className="flex items-center gap-3 w-full">
-            <div className="shrink-0 w-14 h-14 rounded-xl flex items-center justify-center" style={{ backgroundColor: "#2D2D2D" }}>
-              <img src="/putzmeister-elephant.svg" alt="Putzmeister Fil" className="w-11 h-11 object-contain" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <p className="text-white font-black text-sm tracking-widest uppercase leading-tight" style={{ letterSpacing: "0.10em" }}>PUTZMEISTER</p>
-              <p className="text-xs font-semibold leading-tight mt-0.5" style={{ color: "#F26522" }}>Beton Pompa A.Ş.</p>
-            </div>
+        <div className="px-4 pt-5 pb-4 flex flex-col items-center border-b" style={{ borderColor: "#2D2D2D" }}>
+          {/* Official Putzmeister logo on white card */}
+          <div className="w-full rounded-2xl px-5 py-4 flex flex-col items-center justify-center shadow-inner" style={{ backgroundColor: "#FFFFFF" }}>
+            <img
+              src="/putzmeister-logo.png"
+              alt="Putzmeister"
+              className="h-16 w-auto object-contain"
+            />
+            <div className="mt-2 w-full h-px" style={{ backgroundColor: "#E5E5E5" }} />
+            <p className="text-xs font-bold tracking-widest uppercase mt-2" style={{ color: "#F26522", letterSpacing: "0.12em" }}>
+              Beton Pompa A.Ş.
+            </p>
           </div>
-          <div className="w-full h-px mt-3" style={{ backgroundColor: "#2D2D2D" }} />
-          <p className="text-xs font-bold tracking-widest uppercase mt-2" style={{ color: "#8A8A8A" }}>6S Denetim Sistemi</p>
+          <div className="flex items-center gap-2 mt-4 w-full justify-center">
+            <div className="h-px flex-1" style={{ backgroundColor: "#2D2D2D" }} />
+            <p className="text-xs font-bold tracking-widest uppercase px-2 whitespace-nowrap" style={{ color: "#8A8A8A" }}>6S Denetim Sistemi</p>
+            <div className="h-px flex-1" style={{ backgroundColor: "#2D2D2D" }} />
+          </div>
         </div>
 
         <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
