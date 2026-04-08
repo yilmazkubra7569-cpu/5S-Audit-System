@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { CATEGORY_LABELS, getScoreColorStatus, cn } from "@/lib/utils";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
-import { ArrowLeft, Calendar, User, Factory, ClipboardList, Info, Camera, ZoomIn, X, FileText, Sheet } from "lucide-react";
+import { ArrowLeft, Calendar, User, Factory, ClipboardList, Info, Camera, ZoomIn, X, FileText, Sheet, FileDown } from "lucide-react";
 import { useState } from "react";
 
 function PhotoLightbox({ photos, onClose, initialIndex }: { photos: string[]; onClose: () => void; initialIndex: number }) {
@@ -101,6 +101,15 @@ export default function AuditDetail() {
           >
             <Sheet className="w-4 h-4" />
             Excel
+          </a>
+          <a
+            href={`/api/audits/${id}/export/pdf`}
+            download
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95"
+            style={{ backgroundColor: "#DC2626" }}
+          >
+            <FileDown className="w-4 h-4" />
+            PDF
           </a>
         </div>
       </div>

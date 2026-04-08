@@ -100,6 +100,11 @@ async function buildAll() {
       "puppeteer",
       "puppeteer-core",
       "electron",
+      "pdfkit",
+      "fontkit",
+      "linebreak",
+      "png-js",
+      "brotli",
     ],
     sourcemap: "linked",
     plugins: [
